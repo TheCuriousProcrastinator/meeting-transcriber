@@ -1,10 +1,20 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?><!-- sparkle-sign-warning:
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
 --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-    <channel>
-        <title>MeetingTranscriber updates</title>
-    </channel>
+  <channel>
+    <title>MeetingTranscriber updates</title>
+    <item>
+      <title>MeetingTranscriber 0.8.9</title>
+      <pubDate>Fri, 04 Dec 2026 19:38:13 GMT</pubDate>
+      <sparkle:version>809</sparkle:version>
+      <sparkle:shortVersionString>0.8.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <link>https://github.com/TheCuriousProcrastinator/meeting-transcriber/releases/tag/v0.8.9</link>
+      <description>MeetingTranscriber 0.8.9. See release notes at the linked GitHub release.</description>
+      <enclosure url="https://github.com/TheCuriousProcrastinator/meeting-transcriber/releases/download/v0.8.9/MeetingTranscriber-0.8.9.dmg" length="16915503" type="application/octet-stream" sparkle:edSignature="52RzKDDRiERl4r0KlOHZwSIyqQPEVgJZEgbfVhXJPcAD2qMau+8Slqoexoq9AWxIOcNjKzUiZyIxMvRim5AjCQ=="></enclosure>
+    </item>
+  </channel>
 </rss><!-- sparkle-signatures:
-edSignature: k1HR3u0V4oqhJFCevdj5JjNPe7BVKwRsVS2ULLdBSdGP4fn/byeN5eA1pA48BXRca07mNCv4ejBBqPEr/Yg4CQ==
-length: 464
+edSignature: LQdyu4kih1bMKIJyzyvcbOHzrome1n/KxBVxCTfOg+UdQWspH/JaTa4LVbCV3cqeuP7bu71XgHNM5OfVGPJUAA==
+length: 1291
 -->
