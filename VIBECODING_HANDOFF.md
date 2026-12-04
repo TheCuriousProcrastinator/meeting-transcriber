@@ -220,3 +220,19 @@ Target next release: v0.8.8.
 - Development build passed.
 - Production signing and publication verification recorded after release.
 - Manual update and permission-retention testing outstanding.
+
+### Verified v0.8.8 publication
+
+- Version: 0.8.8
+- Build: 1
+- Tag: v0.8.8
+- Release commit: 25803d5af6bda949c2fead9b3c7fef4417a491ce
+- SHA256: bd82034631aeb63178c663e70ecbcae5899c625fa97d221e65062e95ff4c20c5
+- Signing continuity verified against published v0.8.7.
+- Notarization, stapling and Gatekeeper verification passed.
+- Published DMG downloaded and checksum matched.
+- Latest-release API verified.
+- Manual permission retention and dropdown testing outstanding.
+- Existing Focus notification limitation remains unchanged.
+- No GitHub Actions dispatched.
+- Next: upstream recording reliability improvements.
