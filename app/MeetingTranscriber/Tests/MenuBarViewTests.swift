@@ -34,6 +34,7 @@ final class MenuBarViewTests: XCTestCase {
         isWatching: Bool = false,
         pipelineQueue: PipelineQueue? = nil,
         updateChecker: UpdateChecker? = nil,
+        includePreReleases: Bool = false,
         onNameSpeakers: (() -> Void)? = nil,
         onStopManualRecording: (() -> Void)? = nil,
         onRecordMicrophone: @escaping () -> Void = {},
@@ -45,6 +46,7 @@ final class MenuBarViewTests: XCTestCase {
             isWatching: isWatching,
             pipelineQueue: pipelineQueue ?? PipelineQueue(),
             updateChecker: updateChecker,
+            includePreReleases: includePreReleases,
             onStartStop: {},
             onRecordApp: {},
             onRecordMicrophone: onRecordMicrophone,
@@ -728,6 +730,73 @@ final class MenuBarViewTests: XCTestCase {
         let sut = makeView(status: makeStatus(), updateChecker: checker)
         let body = try sut.inspect()
         XCTAssertNoThrow(try body.find(text: "Update Available: v1.0.0"))
+    }
+
+    func testCheckForUpdatesButtonShown() throws {
+        let checker = UpdateChecker(provider: MockUpdateProvider())
+        let sut = makeView(updateChecker: checker)
+        XCTAssertNoThrow(
+            try sut.inspect().find(button: "Check for Updates")
+        )
+    }
+
+    func testCheckForUpdatesHiddenWithoutChecker() throws {
+        XCTAssertThrowsError(
+            try makeView().inspect().find(button: "Check for Updates")
+        )
+    }
+
+    func testCheckForUpdatesDisabledWhileChecking() throws {
+        let checker = UpdateChecker(provider: MockUpdateProvider())
+        checker.isChecking = true
+
+        let button = try makeView(updateChecker: checker)
+            .inspect().find(button: "Checking for Updates...")
+
+        XCTAssertTrue(button.isDisabled())
+    }
+
+    func testUpdateMenuShowsUpToDate() throws {
+        let checker = UpdateChecker(provider: MockUpdateProvider())
+        checker.lastCheckDate = Date()
+
+        XCTAssertNoThrow(
+            try makeView(updateChecker: checker)
+                .inspect().find(text: "Up to date")
+        )
+    }
+
+    func testUpdateMenuShowsCheckFailure() throws {
+        let checker = UpdateChecker(provider: MockUpdateProvider())
+        checker.lastError = "Network unavailable"
+
+        XCTAssertNoThrow(
+            try makeView(updateChecker: checker)
+                .inspect().find(text: "Update check failed: Network unavailable")
+        )
+    }
+
+    func testCheckForUpdatesRespectsReleasePreference() async throws {
+        for includePreReleases in [false, true] {
+            let provider = MockUpdateProvider()
+            let checker = UpdateChecker(provider: provider)
+            let sut = makeView(
+                updateChecker: checker,
+                includePreReleases: includePreReleases,
+            )
+
+            try sut.inspect().find(button: "Check for Updates").tap()
+            XCTAssertTrue(checker.isChecking)
+
+            let deadline = Date().addingTimeInterval(2)
+            while checker.isChecking, Date() < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+
+            XCTAssertFalse(checker.isChecking)
+            XCTAssertEqual(provider.allReleasesCalled, includePreReleases)
+            XCTAssertEqual(provider.latestReleaseCalled, !includePreReleases)
+        }
     }
 
     func testUpdateIndicatorHiddenWhenNoUpdate() throws {

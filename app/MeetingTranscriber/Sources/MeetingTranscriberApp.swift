@@ -125,6 +125,7 @@ struct MeetingTranscriberApp: App {
             isWatching: appState.isWatching,
             pipelineQueue: appState.pipelineQueue,
             updateChecker: appState.updateChecker,
+            includePreReleases: appState.settings.includePreReleases,
             onStartStop: { appState.watching.toggleWatching() },
             onRecordApp: { bringWindowToFront(id: "record-app") },
             onRecordMicrophone: { appState.watching.startMicrophoneRecording() },

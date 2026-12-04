@@ -166,3 +166,48 @@ Distribution:
 - Latest-release API returns v0.8.7.
 - Manual validation remains outstanding.
 - No GitHub Actions dispatched.
+
+## 2026-12-04 - Development after v0.8.7
+
+Branch: alex.
+Published version remains v0.8.7, build 1.
+Target next release: v0.8.8.
+
+### Implemented
+- Check for Updates directly in the menu-bar dropdown.
+- Display checking, up-to-date, available-update and error states.
+- Respect the existing pre-release preference.
+- Preserve the custom fork update channel.
+- Signing continuity gate using the published v0.8.7 DMG
+  and its pinned SHA-256 checksum.
+- Reject changes to the production bundle identifier,
+  Developer Team ID, signing certificate or designated requirement.
+- Verify the candidate satisfies the baseline signing requirement.
+- Integrate continuity verification into the signed release
+  build and release verification workflow.
+
+### Local validation
+- 115 automated app tests passed, zero failures.
+- All 29 signing and continuity regression cases passed.
+- Development and production candidate builds succeeded.
+- Real signed production candidate passed comparison
+  against the published v0.8.7 baseline.
+- Development bundle correctly rejected as a production update.
+- Development app launched successfully.
+
+### Signing baseline
+- Bundle: app.meetingtranscriber
+- Team: YQXNRF7LG9
+- Certificate: 198CEF45F0EDB7E71D83E218C21EA8FE83DB9C7F
+- Certificate changes require an explicit migration.
+- Always run the continuity gate on the final signed artifact
+  before publication, including manual notarization workflows.
+
+### Outstanding
+- Manual dropdown interaction verification.
+- Verify permission retention during the v0.8.7 to v0.8.8 update.
+- Existing Focus notification limitation remains unchanged.
+- Existing startup test actor-isolation warnings remain.
+- Upstream reliability fixes remain pending.
+- Skip optional upstream feature expansion.
+- GitHub Actions remain manual-only.

@@ -218,7 +218,7 @@ test_a_really_adhoc_signed_bundle_is_refused() {
 <key>CFBundleIdentifier</key><string>probe.local.test</string></dict></plist>' \
         > "$dir/Probe.app/Contents/Info.plist"
     codesign --force --sign - "$dir/Probe.app" 2>/dev/null
-    bash "$GATE" verify "$dir/Probe.app" >"$TMP/vout" 2>&1
+    bash "$GATE" verify-signature "$dir/Probe.app" >"$TMP/vout" 2>&1
     status=$?
     if [ "$status" -eq 0 ]; then
         echo "  an ad-hoc signed bundle passed the release check" >&2; rc=1
@@ -239,7 +239,7 @@ _verify_with_stub() {
     mkdir -p "$dir/bin" "$dir/Probe.app"
     { printf '#!/usr/bin/env bash\ncat <<'\''EOF'\''\n%s\nEOF\n' "$out"; } > "$dir/bin/codesign"
     chmod +x "$dir/bin/codesign"
-    PATH="$dir/bin:$PATH" bash "$GATE" verify "$dir/Probe.app" >"$TMP/sout" 2>&1
+    PATH="$dir/bin:$PATH" bash "$GATE" verify-signature "$dir/Probe.app" >"$TMP/sout" 2>&1
     printf '%s' "$?"
 }
 
@@ -286,7 +286,7 @@ test_a_broken_signature_seal_is_refused() {
         > "$dir/X.app/Contents/Info.plist"
     codesign --force --sign - "$dir/X.app" 2>/dev/null
     printf 'added after signing' > "$dir/X.app/Contents/Resources/extra.txt"
-    bash "$GATE" verify "$dir/X.app" > "$TMP/seal.out" 2>&1
+    bash "$GATE" verify-signature "$dir/X.app" > "$TMP/seal.out" 2>&1
     status=$?
     if [ "$status" -eq 0 ]; then
         echo "  a bundle modified after signing passed the release check" >&2; rc=1
@@ -412,7 +412,7 @@ OUT
 exit 0
 STUB
     chmod +x "$dir/bin/codesign"
-    PATH="$dir/bin:$PATH" bash "$GATE" verify "$dir/App.app" > "$TMP/pair.out" 2>&1
+    PATH="$dir/bin:$PATH" bash "$GATE" verify-signature "$dir/App.app" > "$TMP/pair.out" 2>&1
     status=$?
     if [ "$status" -eq 0 ]; then
         echo "  a certificate the profile does not authorise passed the release check" >&2

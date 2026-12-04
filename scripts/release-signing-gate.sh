@@ -34,6 +34,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/signing.sh
 source "$SCRIPT_DIR/lib/signing.sh"
+source "$SCRIPT_DIR/lib/release-continuity.sh"
 
 usage() {
     echo "usage: $(basename "$0") preflight <git-ref> <variant>" >&2
@@ -183,6 +184,14 @@ cmd_verify() {
 
 case "${1:-}" in
     preflight) shift; cmd_preflight "$@" ;;
-    verify)    shift; cmd_verify "$@" ;;
+    verify)
+        shift
+        cmd_verify "$@"
+        verify_published_release_continuity "$1"
+        ;;
+    verify-signature)
+        shift
+        cmd_verify "$@"
+        ;;
     *) usage ;;
 esac

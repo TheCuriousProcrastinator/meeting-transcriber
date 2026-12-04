@@ -190,6 +190,10 @@ if [ "$NOTARIZE" = true ]; then
     echo "  Signed with Developer ID for notarization"
     verify_signing "$APP_BUNDLE"
 
+    if [ "$APPSTORE" = false ]; then
+        bash "$SCRIPT_DIR/release-signing-gate.sh" verify "$APP_BUNDLE"
+    fi
+
     # When --staple is set, notarize and staple the .app itself so Gatekeeper
     # does not need to contact Apple online when the app is launched (cask
     # installs strip the DMG context, so the DMG ticket alone is not sufficient).

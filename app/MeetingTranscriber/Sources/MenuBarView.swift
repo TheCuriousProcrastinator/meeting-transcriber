@@ -5,6 +5,7 @@ struct MenuBarView: View {
     let isWatching: Bool
     let pipelineQueue: PipelineQueue
     var updateChecker: UpdateChecker?
+    var includePreReleases = false
     let onStartStop: () -> Void
     let onRecordApp: () -> Void
     let onRecordMicrophone: () -> Void
@@ -206,15 +207,40 @@ struct MenuBarView: View {
     }
 
     @ViewBuilder private var updateSection: some View {
-        if let update = updateChecker?.availableUpdate {
+        if let updateChecker {
             Divider()
+
             Button {
-                NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                updateChecker.checkNow(includePreReleases: includePreReleases)
             } label: {
                 Label(
-                    "Update Available: \(update.tagName)",
-                    systemImage: "arrow.down.circle.fill",
+                    updateChecker.isChecking
+                        ? "Checking for Updates..."
+                        : "Check for Updates",
+                    systemImage: "arrow.clockwise",
                 )
+            }
+            .disabled(updateChecker.isChecking)
+
+            if !updateChecker.isChecking {
+                if let error = updateChecker.lastError {
+                    Text("Update check failed: \(error)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if let update = updateChecker.availableUpdate {
+                    Button {
+                        NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                    } label: {
+                        Label(
+                            "Update Available: \(update.tagName)",
+                            systemImage: "arrow.down.circle.fill",
+                        )
+                    }
+                } else if updateChecker.lastCheckDate != nil {
+                    Label("Up to date", systemImage: "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
