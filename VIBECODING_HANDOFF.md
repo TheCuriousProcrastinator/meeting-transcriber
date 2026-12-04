@@ -154,3 +154,15 @@ Distribution:
 - GitHub Actions remain manual-only.
 - Custom updates are served through this fork's GitHub Releases API.
 - Release publication verification is recorded separately below.
+
+### Verified publication
+
+- Latest published release: v0.8.7
+- Build: 1
+- Release commit: 45bf80ffa9b3c3196998910ebde36728a04a1b6f
+- DMG SHA256: ce8d332742bb49c4f24670cc0c7aa42f2071a71fe2bb419d477918cd547319ef
+- Developer ID signature, notarization, stapling and Gatekeeper verified.
+- Published DMG downloaded and checksum matched.
+- Latest-release API returns v0.8.7.
+- Manual validation remains outstanding.
+- No GitHub Actions dispatched.
