@@ -211,3 +211,12 @@ Target next release: v0.8.8.
 - Upstream reliability fixes remain pending.
 - Skip optional upstream feature expansion.
 - GitHub Actions remain manual-only.
+
+## v0.8.8 release preparation
+
+- Menu-bar update checking and signing continuity protection.
+- Release-version app regression tests passed.
+- Signing regression tests passed.
+- Development build passed.
+- Production signing and publication verification recorded after release.
+- Manual update and permission-retention testing outstanding.
