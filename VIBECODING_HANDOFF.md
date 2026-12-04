@@ -255,3 +255,17 @@ Target next release: v0.8.8.
 - Sparkle's upstream license contains original trailing whitespace. Verified
   the entire license byte-for-byte against the pinned Sparkle checkout and
   excluded only trailing end-of-line whitespace in that file from Git's check.
+
+### Verified v0.8.9 publication
+
+- Version: 0.8.9
+- Build: 809
+- Tag: v0.8.9
+- Release commit: ce63487f568b36487064cf3554f053430a2ed64d
+- DMG SHA256: 9d289ab60d0849a150d0ff7f74ac7b11350b283b75a14455d82a5858b14d2673
+- Final distributed app signing continuity, notarization, stapling and Gatekeeper verified.
+- Published DMG downloaded and checksum matched.
+- Signed live Sparkle feed verified: https://raw.githubusercontent.com/TheCuriousProcrastinator/meeting-transcriber/alex/updates/appcast.xml
+- Install v0.8.9 manually once to migrate from v0.8.8.
+- First real in-app installation and permission-retention test planned for v0.8.10.
+- No GitHub Actions dispatched by this release script.
