@@ -222,6 +222,12 @@ struct MenuBarView: View {
             }
             .disabled(updateChecker.isChecking)
 
+            if updateChecker.nativeInstallWaiting {
+                Text("Update waiting for current work to finish")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             if !updateChecker.isChecking {
                 if let error = updateChecker.lastError {
                     Text("Update check failed: \(error)")
@@ -229,7 +235,7 @@ struct MenuBarView: View {
                         .foregroundStyle(.secondary)
                 } else if let update = updateChecker.availableUpdate {
                     Button {
-                        NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                        updateChecker.openUpdate(update)
                     } label: {
                         Label(
                             "Update Available: \(update.tagName)",

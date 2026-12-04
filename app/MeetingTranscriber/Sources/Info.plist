@@ -32,5 +32,17 @@
     <string>Meeting Transcriber needs Screen Recording permission to detect active meetings by reading window titles.</string>
     <key>NSAccessibilityUsageDescription</key>
     <string>Meeting Transcriber uses Accessibility to detect mute state and read meeting participants.</string>
+    <key>SUFeedURL</key>
+    <string>https://raw.githubusercontent.com/TheCuriousProcrastinator/meeting-transcriber/alex/updates/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>8L9SvzCObfm0F0NSZwHbeOpE2MxDicQWi6fBwt6TFdg=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAllowsAutomaticUpdates</key>
+    <false/>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
+    <true/>
 </dict>
 </plist>

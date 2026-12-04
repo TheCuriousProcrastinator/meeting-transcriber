@@ -1,11 +1,18 @@
 // swift-tools-version: 6.2
 
 import PackageDescription
+import Foundation
+
+let appStoreBuild = ProcessInfo.processInfo.environment["MT_APPSTORE_BUILD"] == "1"
+let sparkleDependencies: [Target.Dependency] = appStoreBuild ? [] : [
+    .product(name: "Sparkle", package: "Sparkle"),
+]
 
 let package = Package(
     name: "MeetingTranscriber",
     platforms: [.macOS(.v14)],
     dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
         .package(url: "https://github.com/nalexn/ViewInspector", from: "0.10.3"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.1"),
         .package(url: "https://github.com/argmaxinc/WhisperKit.git", from: "1.0.0"),
@@ -47,7 +54,7 @@ let package = Package(
                 .product(name: "FluidAudio", package: "FluidAudio"),
                 .product(name: "AudioTapLib", package: "audiotap"),
                 "CLocalVQE",
-            ],
+            ] + sparkleDependencies,
             path: "Sources",
             // Assets.xcassets is compiled by `actool` in scripts/build_release.sh,
             // not by SPM. Excluding silences "unhandled file" warnings without
@@ -78,6 +85,7 @@ let package = Package(
                 // in the vendoring link spike).
                 .linkedLibrary("c++"),
                 .linkedFramework("Accelerate"),
+                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"]),
             ]
         ),
         .testTarget(

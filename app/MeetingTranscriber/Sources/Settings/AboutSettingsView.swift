@@ -99,12 +99,18 @@ struct AboutSettingsView: View {
                 }
             }
 
+            if updateChecker.nativeInstallWaiting {
+                Text("Update waiting for current work to finish")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             if let update = updateChecker.availableUpdate {
                 Button {
-                    NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+                    updateChecker.openUpdate(update)
                 } label: {
                     Label(
-                        "Download \(update.tagName)",
+                        updateChecker.nativeCheck == nil ? "Download \(update.tagName)" : "Install \(update.tagName)",
                         systemImage: "arrow.down.to.line",
                     )
                 }

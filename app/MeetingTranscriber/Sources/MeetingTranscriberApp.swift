@@ -66,6 +66,9 @@ private struct WindowAccessor: NSViewRepresentable {
 // divert before this scene (and AppState with it) is ever constructed.
 struct MeetingTranscriberApp: App {
     @State private var appState = AppState(notifier: NotificationManager.shared)
+    #if !APPSTORE
+        @State private var nativeUpdater = NativeUpdater()
+    #endif
     @State private var captionsWindow: LiveCaptionsWindowController?
     @State private var liveCaptionsHotKey = LiveCaptionsHotKeyController()
     @Environment(\.openWindow)
@@ -88,7 +91,9 @@ struct MeetingTranscriberApp: App {
         // `MEETINGTRANSCRIBER_DEBUG_SUPPRESS_AUTOWATCH=1` so a +3 s
         // `toggleWatching` doesn't reset the forced flag through the
         // normal `channelHealth.stop()` path.
-        if (CommandLine.arguments.contains("--auto-watch")
+        let resumeAfterUpdate = UserDefaults.standard.bool(forKey: "resumeWatchingAfterUpdate")
+        UserDefaults.standard.removeObject(forKey: "resumeWatchingAfterUpdate")
+        if (resumeAfterUpdate || CommandLine.arguments.contains("--auto-watch")
             || UserDefaults.standard.bool(forKey: "autoWatch"))
             && !suppressAutoWatch {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -203,7 +208,13 @@ struct MeetingTranscriberApp: App {
             await appState.engines.preloadActiveModel()
         }
         .task {
-            appState.updateChecker.startPeriodicChecks(settings: appState.settings)
+            configureUpdates()
+        }
+        .onChange(of: appState.settings.checkForUpdates) { _, _ in
+            syncUpdatePreferences()
+        }
+        .onChange(of: appState.settings.includePreReleases) { _, _ in
+            syncUpdatePreferences()
         }
         .task {
             await appState.permissions.check()
@@ -232,6 +243,20 @@ struct MeetingTranscriberApp: App {
         .onChange(of: appState.settings.liveCaptionsSize) { _, size in
             captionsWindow?.apply(size: size)
         }
+    }
+
+    private func configureUpdates() {
+        #if APPSTORE
+            appState.updateChecker.startPeriodicChecks(settings: appState.settings)
+        #else
+            nativeUpdater.start(appState: appState)
+        #endif
+    }
+
+    private func syncUpdatePreferences() {
+        #if !APPSTORE
+            nativeUpdater.syncPreferences()
+        #endif
     }
 
     // MARK: - Windows

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -112,6 +113,18 @@ final class UpdateChecker {
     var isChecking = false
     var lastCheckDate: Date?
     var lastError: String?
+    // The native updater owns the production update session. The old provider
+    // remains available for isolated tests and non-Sparkle builds.
+    var nativeCheck: (() -> Void)?
+    var nativeInstallWaiting = false
+
+    func openUpdate(_ update: ReleaseInfo) {
+        if let nativeCheck {
+            nativeCheck()
+        } else {
+            NSWorkspace.shared.open(update.dmgURL ?? update.htmlURL)
+        }
+    }
 
     private let provider: any UpdateProviding
     private let currentVersion: (Int, Int, Int)
@@ -126,6 +139,10 @@ final class UpdateChecker {
     }
 
     func checkNow(includePreReleases: Bool = false) {
+        if let nativeCheck {
+            nativeCheck()
+            return
+        }
         // Deduplicate concurrent calls
         guard checkTask == nil else { return }
 
@@ -164,6 +181,7 @@ final class UpdateChecker {
 
     func startPeriodicChecks(settings: AppSettings) {
         periodicTask?.cancel()
+        guard nativeCheck == nil else { return }
 
         periodicTask = Task {
             // Initial delay

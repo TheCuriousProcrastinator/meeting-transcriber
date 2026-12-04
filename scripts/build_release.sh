@@ -82,6 +82,7 @@ echo "Step 1: Building Swift menu bar app..."
 SPM_DIR="$PROJECT_ROOT/app/MeetingTranscriber"
 SWIFT_BUILD_FLAGS=(-c release --disable-sandbox)
 if [ "$APPSTORE" = true ]; then
+    export MT_APPSTORE_BUILD=1
     SWIFT_BUILD_FLAGS+=(-Xswiftc -DAPPSTORE)
 fi
 (cd "$SPM_DIR" && swift build "${SWIFT_BUILD_FLAGS[@]}")
@@ -96,6 +97,13 @@ echo "Step 2: Assembling app bundle..."
 # Info.plist with version
 cp "$SPM_DIR/Sources/Info.plist" "$CONTENTS/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$CONTENTS/Info.plist"
+source "$SCRIPT_DIR/lib/sparkle.sh"
+if [ "$APPSTORE" = false ]; then
+    install_sparkle "$SPM_DIR" "$APP_BUNDLE"
+    configure_sparkle_bundle "$APP_BUNDLE" "$VERSION" production
+else
+    strip_sparkle_configuration "$APP_BUNDLE"
+fi
 
 # App icon
 ICONSET_SRC="$SPM_DIR/Sources/Assets.xcassets/AppIcon.appiconset"
@@ -180,6 +188,9 @@ if [ "$NOTARIZE" = true ]; then
     # shellcheck source=lib/bundle-ids.sh
     source "$SCRIPT_DIR/lib/bundle-ids.sh"
     prepare_signing "$APP_BUNDLE" "$ENTITLEMENTS" "$RELEASE_BUNDLE_ID" "$DEVELOPER_ID"
+    if [ "$APPSTORE" = false ]; then
+        sign_sparkle "$APP_BUNDLE" "$SIGNING_IDENTITY" production
+    fi
 
     # Sign the main app binary with entitlements. The identity comes from
     # prepare_signing: when a profile is embedded it must be one the profile
@@ -232,8 +243,13 @@ else
 
     if [ -n "$LOCAL_SIGN_HASH" ]; then
         security unlock-keychain -p "" "$DEV_KEYCHAIN" 2>/dev/null || true
+        if [ "$APPSTORE" = false ]; then
+            sign_sparkle "$APP_BUNDLE" "$LOCAL_SIGN_HASH" development --keychain "$DEV_KEYCHAIN"
+            codesign --force --sign "$LOCAL_SIGN_HASH" --keychain "$DEV_KEYCHAIN" --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
+        else
 
         codesign --deep --force             --sign "$LOCAL_SIGN_HASH"             --keychain "$DEV_KEYCHAIN"             --entitlements "$ENTITLEMENTS"             "$APP_BUNDLE"
+        fi
 
         echo "  Signed with stable local certificate: $DEV_CERT_NAME ($LOCAL_SIGN_HASH)"
     else
@@ -242,11 +258,21 @@ else
         SIGN_HASH=$(detect_sign_hash)
 
         if [ -n "$SIGN_HASH" ]; then
+            if [ "$APPSTORE" = false ]; then
+                sign_sparkle "$APP_BUNDLE" "$SIGN_HASH" development
+                codesign --force --sign "$SIGN_HASH" --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
+            else
             codesign --deep --force                 --sign "$SIGN_HASH"                 --entitlements "$ENTITLEMENTS"                 "$APP_BUNDLE"
+            fi
 
             echo "  Signed with certificate: $SIGN_HASH"
         else
+            if [ "$APPSTORE" = false ]; then
+                sign_sparkle "$APP_BUNDLE" - development
+                codesign --force --sign - --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
+            else
             codesign --deep --force                 --sign -                 --entitlements "$ENTITLEMENTS"                 "$APP_BUNDLE"
+            fi
 
             echo "  Ad-hoc signed (permissions may need re-granting after rebuilds)"
             echo "  Run scripts/setup-local-signing.sh once for a stable local identity."

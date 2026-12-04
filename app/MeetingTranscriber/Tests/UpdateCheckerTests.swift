@@ -38,6 +38,17 @@ final class UpdateCheckerTests: XCTestCase {
         )
     }
 
+    func testNativeCheckDoesNotUseLegacyProvider() {
+        let provider = MockUpdateProvider()
+        let checker = UpdateChecker(provider: provider)
+        var calls = 0
+        checker.nativeCheck = { calls += 1 }
+        checker.checkNow(includePreReleases: true)
+        XCTAssertEqual(calls, 1)
+        XCTAssertFalse(provider.latestReleaseCalled)
+        XCTAssertFalse(provider.allReleasesCalled)
+    }
+
     // MARK: - Version Parsing
 
     func testParseVersionValid() {

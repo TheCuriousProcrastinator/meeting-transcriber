@@ -34,6 +34,26 @@ final class WatchingController {
     /// that window would launch a duplicate start. Cleared when the start task
     /// finishes.
     private var startTask: Task<Void, Never>?
+    private var updateLocked = false
+
+    var hasRecordingWorkForUpdate: Bool {
+        startTask != nil || isManualRecording || isRecording
+            || watchLoop?.activeRecorder != nil
+    }
+
+    // Called on the main actor only after the pipeline has drained. Stop
+    // idle watching and prevent another recording from starting before relaunch.
+    func lockForUpdate() -> Bool {
+        guard !hasRecordingWorkForUpdate else { return false }
+        updateLocked = true
+        watchLoop?.stop()
+        watchLoop = nil
+        return true
+    }
+
+    func unlockAfterUpdateFailure() {
+        updateLocked = false
+    }
 
     /// See `defaultStartJoinTimeout`.
     private let startJoinTimeout: Duration
@@ -197,6 +217,7 @@ final class WatchingController {
     ///   system alert — including on the e2e runners, which force auto-watch on
     ///   and where a stray dialog can swallow the keystroke a lane sends.
     func toggleWatching(userInitiated: Bool = true) {
+        guard !updateLocked else { return }
         if let loop = watchLoop, loop.isActive {
             // Refuse only for a *manual* loop. Stopping a live auto loop is safe
             // even while a manual start is registered, and the order matters:
@@ -400,7 +421,7 @@ final class WatchingController {
         // `manualStartTask` being accurate, and without this a second start
         // replaces the field while the first is still in flight, whose `defer`
         // then clears the second's registration and reopens the window.
-        guard manualStartTask == nil else { return nil }
+        guard !updateLocked, manualStartTask == nil else { return nil }
         // Refuse while one is already recording. Without this the assignment
         // below replaces `watchLoop` without stopping the live loop, so its
         // recording is never enqueued while its recorder keeps capturing,

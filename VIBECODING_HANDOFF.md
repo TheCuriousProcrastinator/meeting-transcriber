@@ -236,3 +236,22 @@ Target next release: v0.8.8.
 - Existing Focus notification limitation remains unchanged.
 - No GitHub Actions dispatched.
 - Next: upstream recording reliability improvements.
+
+## v0.8.9 - Native Sparkle updates
+
+- Sparkle 2.10.1 via SwiftPM; native check, download, install and relaunch.
+- Automatic checks, user-approved installation, separate development feed.
+- Dedicated Keychain EdDSA key and signed appcast; preserve signing continuity.
+- Defer installation during recording and processing; resume watching on relaunch.
+- Sparkle build numbering begins at 809 and increases with version.
+- 378 automated app tests passed twice, including the release-version run.
+- Signing and continuity regression tests passed; development build verified.
+- Initial release build stopped on a read-only copied Sparkle license. Normalized
+  the source and generated copy owner-write mode; license contents unchanged.
+- App Store runtime and end-to-end Sparkle installation remain untested.
+- Manual permission-retention verification remains outstanding.
+- Existing Focus notification limitation remains unchanged.
+- GitHub Actions remain manual-only.
+- Sparkle's upstream license contains original trailing whitespace. Verified
+  the entire license byte-for-byte against the pinned Sparkle checkout and
+  excluded only trailing end-of-line whitespace in that file from Git's check.

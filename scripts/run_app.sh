@@ -71,6 +71,9 @@ GIT_HASH=$(git -C "$TRANSCRIBER_ROOT" rev-parse --short HEAD 2>/dev/null || echo
 /usr/libexec/PlistBuddy -c "Set :GitCommitHash $GIT_HASH" "$APP_BUNDLE/Contents/Info.plist"
 
 cp "$BUILD_BINARY" "$APP_BINARY"
+source "$SCRIPT_DIR/lib/sparkle.sh"
+install_sparkle "$SPM_DIR" "$APP_BUNDLE"
+configure_sparkle_bundle "$APP_BUNDLE" "$APP_VERSION" development
 
 # Licences for the third-party code and weights this bundle redistributes. The
 # dev app is not distributed, but scripts/e2e-app.sh deploys it, so keeping it
@@ -116,6 +119,7 @@ fi
 # and any later re-sign of the deployed bundle cannot drift apart (issue #609).
 prepare_signing "$APP_BUNDLE" "$DEV_ENTITLEMENTS" "$DEV_BUNDLE_ID" "$CHOSEN_IDENTITY"
 if [ -n "$SIGNING_IDENTITY" ]; then
+    sign_sparkle "$APP_BUNDLE" "$SIGNING_IDENTITY" development
     # Failure is fatal and its stderr is kept. This used to be `2>/dev/null && echo`,
     # which hid both: a bad entitlements path left the bundle completely UNSIGNED
     # with no diagnostic, and every lane that rsyncs it then loses its TCC grants.

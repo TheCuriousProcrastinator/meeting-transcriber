@@ -30,6 +30,7 @@ final class PipelineController {
     /// var, which was likewise publicly settable). Production mutates it only via
     /// `rebuild()` / `ensureQueue()`.
     var queue: PipelineQueue
+    var updateLocked = false
 
     private let settings: AppSettings
     private let notifier: any AppNotifying
@@ -244,6 +245,7 @@ final class PipelineController {
     /// not be derived from `enqueueExistingFilesReturningIDs(_:).count`.
     @discardableResult
     func enqueueExistingFiles(_ urls: [URL]) -> Int {
+        guard !updateLocked else { return 0 }
         let existing = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
         guard !existing.isEmpty else { return 0 }
         enqueueFiles(existing)
@@ -263,6 +265,7 @@ final class PipelineController {
 
     @discardableResult
     func enqueueFiles(_ urls: [URL], autoSkipNaming: Bool = false) -> [UUID] {
+        guard !updateLocked else { return [] }
         ensureQueue()
 
         let resolution = PairedRecordingResolver.resolve(urls: urls)
