@@ -128,3 +128,29 @@ The same workflow policy is intentionally applied to both `main` and `alex`.
 ## Next development task
 
 After the policy migration is committed to both `main` and `alex`, resume development from the branch appropriate to the task. Verify current repository state first and preserve unrelated work.
+
+## 2026-12-04 - v0.8.7
+
+Development/release branch: alex.
+
+Changes:
+- Refresh watched application selections during idle polling.
+- Enable or disable FaceTime and other meeting detectors without restarting watching.
+- Preserve active recording liveness when detection preferences change.
+- Make watcher initialization tests independent of macOS permission dialogs.
+- Redirect update checking and download links to the custom fork.
+
+Validation:
+- Previous combined local validation: 353 tests passed, zero failures.
+- Release-version regression tests and development build passed locally.
+- Manual FaceTime and live update UI verification remain outstanding.
+- Existing startup-test actor isolation warnings are non-blocking.
+- Without an appropriate provisioning profile, time-sensitive notifications
+  cannot bypass Focus.
+
+Distribution:
+- Use locally built, signed and notarized DMG.
+- Preserve the existing release bundle identifier.
+- GitHub Actions remain manual-only.
+- Custom updates are served through this fork's GitHub Releases API.
+- Release publication verification is recorded separately below.

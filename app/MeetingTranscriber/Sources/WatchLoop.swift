@@ -301,6 +301,7 @@ class WatchLoop {
 
     private func watchLoop() async {
         while !Task.isCancelled {
+            detector.refreshConfiguration()
             // A prompt answered since the last poll comes first: the answer
             // arrives out of band, but recordings only ever start here.
             // Re-checked because the answer may have landed while another

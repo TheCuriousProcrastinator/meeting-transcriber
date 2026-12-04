@@ -17,9 +17,14 @@ extension WatchingController {
     /// so the toggle wiring stays assertable: a test can configure one
     /// strategy's injectable providers without reaching into the composite.
     static func defaultDetectors(settings: AppSettings) -> [any MeetingDetecting] {
-        let assertions = PowerAssertionDetector(
-            patterns: PowerAssertionDetector.patterns(watching: settings.watchApps),
-        )
+        let watchSelection = { [settings] in settings.watchApps }
+        let assertions = PowerAssertionDetector()
+        assertions.watchSelection = watchSelection
+        assertions.refreshConfiguration()
+
+        let microphone = MicInputDetector()
+        microphone.watchSelection = watchSelection
+        microphone.refreshConfiguration()
         // Read through the settings each poll rather than captured once, so a
         // Settings "Remove" takes effect without restarting the watch loop.
         assertions.isIdentityDenied = { [settings] app in
@@ -27,7 +32,7 @@ extension WatchingController {
         }
         return [
             assertions,
-            MicInputDetector(patterns: MicInputDetector.patterns(watching: settings.watchApps)),
+            microphone,
         ]
     }
 }

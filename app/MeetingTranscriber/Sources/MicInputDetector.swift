@@ -72,7 +72,8 @@ class MicInputDetector: MeetingDetecting {
         return defaultPatterns.filter { watched.contains($0.appName) }
     }
 
-    private let patterns: [MicPattern]
+    private var patterns: [MicPattern]
+    var watchSelection: (() -> [String])?
     private let confirmationCount: Int
     private var consecutiveHits: [String: Int] = [:]
     private var cooldownUntil: [String: Date] = [:]
@@ -110,6 +111,16 @@ class MicInputDetector: MeetingDetecting {
             }
             dict[pattern.appName] = MeetingTitleMatcher(pattern: meetingPattern)
         }
+    }
+
+    func refreshConfiguration() {
+        guard let watchSelection else { return }
+        let updated = Self.patterns(watching: watchSelection())
+        guard updated.map(\.appName) != patterns.map(\.appName) else {
+            return
+        }
+        patterns = updated
+        consecutiveHits.removeAll()
     }
 
     func checkOnce() -> DetectedMeeting? {
@@ -269,6 +280,12 @@ final class CompositeMeetingDetector: MeetingDetecting {
 
     init(_ detectors: [any MeetingDetecting]) {
         self.detectors = detectors
+    }
+
+    func refreshConfiguration() {
+        for detector in detectors {
+            detector.refreshConfiguration()
+        }
     }
 
     func checkOnce() -> DetectedMeeting? {

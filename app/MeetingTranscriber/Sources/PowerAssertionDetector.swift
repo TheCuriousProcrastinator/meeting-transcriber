@@ -180,7 +180,8 @@ class PowerAssertionDetector: MeetingDetecting {
         }
     }
 
-    private let patterns: [AssertionPattern]
+    private var patterns: [AssertionPattern]
+    var watchSelection: (() -> [String])?
     private let confirmationCount: Int
     private var consecutiveHits: [String: Int] = [:]
     private var cooldownUntil: [String: Date] = [:]
@@ -237,6 +238,16 @@ class PowerAssertionDetector: MeetingDetecting {
             }
             dict[pattern.appName] = MeetingTitleMatcher(pattern: meetingPattern)
         }
+    }
+
+    func refreshConfiguration() {
+        guard let watchSelection else { return }
+        let updated = Self.patterns(watching: watchSelection())
+        guard updated.map(\.appName) != patterns.map(\.appName) else {
+            return
+        }
+        patterns = updated
+        consecutiveHits.removeAll()
     }
 
     func checkOnce() -> DetectedMeeting? {

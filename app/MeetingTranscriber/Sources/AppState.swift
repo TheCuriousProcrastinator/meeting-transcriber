@@ -214,6 +214,12 @@ final class AppState {
         settings: AppSettings = AppState.makeDefaultSettings(),
         notifier: any AppNotifying = SilentNotifier(),
         updateChecker: UpdateChecker? = nil,
+        ensureMicAccess: @escaping () async -> Bool = {
+            await Permissions.ensureMicrophoneAccess()
+        },
+        requestScreenRecording: @escaping () -> Void = {
+            Permissions.ensureScreenRecordingAccess()
+        },
     ) {
         // Dependency defaults are resolved through explicitly-typed factory
         // helpers (above) rather than inline `?? SomeType()` expressions (and an
@@ -254,6 +260,8 @@ final class AppState {
             channelHealth: channelHealth,
             permissions: permissions,
             liveTranscription: liveTranscription,
+            ensureMicAccess: ensureMicAccess,
+            requestScreenRecording: requestScreenRecording,
         )
 
         #if !APPSTORE

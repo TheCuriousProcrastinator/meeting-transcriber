@@ -26,6 +26,9 @@ struct DetectedMeeting: Equatable {
 
 /// Protocol for meeting detection strategies.
 protocol MeetingDetecting {
+    /// Refresh detection preferences between recordings.
+    func refreshConfiguration()
+
     /// Single poll: check for active meetings. Returns a meeting after confirmation threshold.
     func checkOnce() -> DetectedMeeting?
 
@@ -37,6 +40,8 @@ protocol MeetingDetecting {
 }
 
 extension MeetingDetecting {
+    func refreshConfiguration() {}
+
     // swiftlint:disable:next unused_declaration
     func reset() {
         reset(appName: nil)

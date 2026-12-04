@@ -27,6 +27,17 @@ final class MockUpdateProvider: UpdateProviding, @unchecked Sendable {
 
 @MainActor
 final class UpdateCheckerTests: XCTestCase {
+    func testUpdateProviderUsesOurFork() {
+        XCTAssertEqual(
+            GitHubReleaseProvider.owner,
+            "TheCuriousProcrastinator"
+        )
+        XCTAssertEqual(
+            GitHubReleaseProvider.repo,
+            "meeting-transcriber"
+        )
+    }
+
     // MARK: - Version Parsing
 
     func testParseVersionValid() {
@@ -237,7 +248,7 @@ final class UpdateCheckerTests: XCTestCase {
     func testFallbackToHTMLURLWhenNoDMG() {
         let info = makeRelease(tag: "v1.0.0", dmgURL: nil)
         XCTAssertNil(info.dmgURL)
-        XCTAssertEqual(info.htmlURL.absoluteString, "https://github.com/pasrom/meeting-transcriber/releases/tag/v1.0.0")
+        XCTAssertEqual(info.htmlURL.absoluteString, "https://github.com/TheCuriousProcrastinator/meeting-transcriber/releases/tag/v1.0.0")
     }
 
     // MARK: - Error Descriptions
@@ -290,7 +301,7 @@ final class UpdateCheckerTests: XCTestCase {
             name: "Release \(tag)",
             prerelease: prerelease,
             // swiftlint:disable:next force_unwrapping
-            htmlURL: URL(string: "https://github.com/pasrom/meeting-transcriber/releases/tag/\(tag)")!,
+            htmlURL: URL(string: "https://github.com/TheCuriousProcrastinator/meeting-transcriber/releases/tag/\(tag)")!,
             dmgURL: dmgURL,
         )
     }

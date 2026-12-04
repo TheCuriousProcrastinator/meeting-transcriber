@@ -22,7 +22,11 @@ final class AppStateTests: XCTestCase { // swiftlint:disable:this type_body_leng
 
     private func makeState() -> (AppState, RecordingNotifier) {
         let notifier = RecordingNotifier()
-        let state = AppState(notifier: notifier)
+        let state = AppState(
+            notifier: notifier,
+            ensureMicAccess: { true },
+            requestScreenRecording: {},
+        )
         // Inject a PipelineQueue with mocks + the per-test isolated logDir.
         // The engine != nil arm short-circuits `pipeline.ensureQueue()` so
         // it doesn't replace our queue with one wired to the production
@@ -257,10 +261,7 @@ final class AppStateTests: XCTestCase { // swiftlint:disable:this type_body_leng
         let (state, _) = makeState()
         addTeardownBlock { state.watching.watchLoop?.stop() }
 
-        // `AppState.init` does not expose the permission seams, so this is the
-        // one path that reaches the production defaults. Auto-watch exercises
-        // the same start without the optional Accessibility prompt, which would
-        // otherwise be a real TCC call from a unit test.
+        // Exercise auto-watch with deterministic permission dependencies.
         state.watching.toggleWatching(userInitiated: false)
         await waitFor(state.watching.watchLoop != nil)
 
