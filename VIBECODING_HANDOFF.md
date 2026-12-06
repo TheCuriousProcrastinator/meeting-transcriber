@@ -1,5 +1,16 @@
 # Meeting Transcriber Vibe Coding Handoff
 
+## Pending development scope - startup update check (December 6, 2026)
+
+- Custom published v0.8.9 and alex branch use Sparkle via app/MeetingTranscriber/Sources/NativeUpdater.swift; start(appState:) starts the controller and synchronizes preferences, then resetUpdateCycleAfterShortDelay schedules the cycle. No explicit immediate background check is present. Default main uses a different periodic-check implementation; do not modify upstream main for this custom-release fix.
+- Scope: NativeUpdater.start(appState:) on alex, after synchronizing preferences, consider one silent preference-gated background check if eligible and no check/install session is active. Do not change automatic download behavior (currently false), .dev exclusion, prerelease channels, manual check or existing App Store path.
+- Preserve recording, processing, pending jobs and naming safeguards, install lock, postponed relaunch, queue integrity and resume-watching behavior. Do not automatically install/relaunch during a meeting or active work. Test existing UpdateChecker, RPC update status, watch-loop and install-policy regressions, including blocked installation during active work.
+- Target behavior: perform one silent background update check on each cold launch only when automatic checks are enabled; do not show an up-to-date or network-error dialog for a routine background check. Keep the existing manual check and normal Sparkle scheduling, and preserve download/install preferences.
+- Before editing, fetch and reconcile this documentation-only handoff, verify the actual local branch/HEAD and preserve unrelated changes. Inspect the exact Sparkle API/lifecycle, avoid concurrent or duplicate checks, and verify the check actually starts (not just a changed timestamp).
+- Validate exact changes on Alex's Mac: existing local builds and regression suites; fresh development app launched; enabled and disabled preference paths; current-version silent behavior; manual menu check; controlled newer-version discovery without installing a production update into a QA bundle. Record any deferred manual validation accurately. No automatic GitHub Actions. Commit/push only after required local automated validation; release only when authorized.
+- Status: scoped only; no code change, build or release performed.
+
+
 ## Publish/release command - standing authorization (2026-10-13)
 
 - When the user says "publish", "release", "make update", or equivalent, treat that statement as standing authorization to complete the full validated local release and publication workflow. Do not ask for additional publication consent or confirmation.
